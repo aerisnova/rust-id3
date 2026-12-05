@@ -1,3 +1,9 @@
+## v1.17.6 (2026-12-05)
+
+### Fix
+
+- Just always encode strings to little endian
+
 ## v1.17.5 (2026-12-05)
 
 ### Fix
