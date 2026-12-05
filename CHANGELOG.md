@@ -1,3 +1,11 @@
+## v1.17.5 (2026-12-05)
+
+### Fix
+
+- String encoding test on big endian hosts
+- Map v2.2 RVA to v2.3 RVAD, not RVA2
+- Prevent future compiler error
+
 ## v1.17.4 (2026-11-17)
 
 ### Fix
