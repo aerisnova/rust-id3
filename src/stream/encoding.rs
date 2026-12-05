@@ -93,16 +93,13 @@ fn string_to_latin1(text: &str) -> Vec<u8> {
     text.chars().map(|c| c as u8).collect()
 }
 
-/// Returns a UTF-16 (with native byte order) vector representation of the string.
+/// Returns a UTF-16 (little endian, with byte order mark) vector representation of the string.
+///
+/// The byte order is fixed rather than native so the output does not depend on the host.
 fn string_to_utf16(text: &str) -> Vec<u8> {
     let mut out = Vec::with_capacity(2 + text.len() * 2);
-    if cfg!(target_endian = "little") {
-        out.extend([0xFF, 0xFE]); // add little endian BOM
-        out.extend(string_to_utf16le(text));
-    } else {
-        out.extend([0xFE, 0xFF]); // add big endian BOM
-        out.extend(string_to_utf16be(text));
-    }
+    out.extend([0xFF, 0xFE]); // little endian BOM
+    out.extend(string_to_utf16le(text));
     out
 }
 
@@ -139,12 +136,8 @@ mod tests {
         let mut utf8 = text.as_bytes().to_vec();
         utf8.push(0);
 
-        let native_bom = if cfg!(target_endian = "little") {
-            b"\xFF\xFE"
-        } else {
-            b"\xFE\xFF"
-        };
-        assert_eq!(&string_to_utf16(text)[..], [&native_bom[..], b"\x5B\x01\xD1\x1E\x3C\x04\xC5\x1E\x20\x00\x5B\x01\x67\x01\x57\x01\xC9\x1E\x48\x01\x1D\x01"].concat());
+        // should use little endian BOM, regardless of the host byte order
+        assert_eq!(&string_to_utf16(text)[..], b"\xFF\xFE\x5B\x01\xD1\x1E\x3C\x04\xC5\x1E\x20\x00\x5B\x01\x67\x01\x57\x01\xC9\x1E\x48\x01\x1D\x01");
 
         assert_eq!(&string_to_utf16be(text)[..], b"\x01\x5B\x1E\xD1\x04\x3C\x1E\xC5\x00\x20\x01\x5B\x01\x67\x01\x57\x1E\xC9\x01\x48\x01\x1D");
         assert_eq!(&string_to_utf16le(text)[..], b"\x5B\x01\xD1\x1E\x3C\x04\xC5\x1E\x20\x00\x5B\x01\x67\x01\x57\x01\xC9\x1E\x48\x01\x1D\x01");
